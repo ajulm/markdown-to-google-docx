@@ -1,8 +1,11 @@
 # Project: Markdown → Google Docs
 
-Single-file browser tool. No build step, no dependencies to install — all
-libs load from CDN. The whole app is `index.html` (served via GitHub Pages
-at https://ajulm.github.io/markdown-to-google-docx/).
+Next.js (App Router, static export) browser tool. All logic is client-side.
+Layout in `app/`, markup in `app/page.tsx`, styles in `app/globals.css`, and the
+conversion/copy logic in `lib/app.ts` (ported verbatim from the original
+single-file `index.html`; it is `@ts-nocheck` on purpose). Libs are pinned npm
+deps (marked 12.0.2, dompurify 3.0.11, highlight.js 11.9.0) matching the old CDN
+versions. Deploys to Vercel; `npm run build` also emits a static `out/`.
 
 ## Constraints that drive the design
 
@@ -17,7 +20,7 @@ Google Docs paste importer:
 Any change to copy output must be tested by an actual paste into Google Docs;
 the preview pane is not a faithful proxy for what Docs renders.
 
-## Key functions
+## Key functions (all in `lib/app.ts`, inside `initApp()`)
 
 - `buildDocsHtml()` — clones the preview and inlines all Docs-safe styles.
 - `serializeCode()` — code subtree → Docs-safe HTML (inline hljs colors,

@@ -15,3 +15,10 @@ Thumbs.db
 *.log
 .env
 .env.*
+
+# Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo

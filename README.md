@@ -1,6 +1,6 @@
 # Markdown → Google Docs
 
-A single-file web tool that turns Markdown into rich text you can paste
+A Next.js web tool that turns Markdown into rich text you can paste
 straight into Google Docs — formatting intact.
 
 Paste Markdown on the left, get a GitHub-style preview on the right, hit
@@ -24,14 +24,19 @@ preview and inlining every style, so the paste survives.
 - **Real headings** — explicit point sizes give Docs' importer an unambiguous
   signal, so headings land in the outline and body text stays Normal.
 - **Sanitized** — output runs through [DOMPurify](https://github.com/cure53/DOMPurify).
-- **No build, no server** — one HTML file. Open it from `file://` or host it
-  anywhere static.
+- **No server** — everything runs in the browser. Static export, so it hosts
+  anywhere (Vercel, GitHub Pages, any static host).
 
 ## Usage
 
 **Live:** https://ajulm.github.io/markdown-to-google-docx/
 
-Or open `index.html` in a browser. That's it.
+Or run it locally:
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
 
 1. Type or paste Markdown in the left pane.
 2. Check the live preview on the right.
@@ -40,9 +45,18 @@ Or open `index.html` in a browser. That's it.
 
 Click **Example** to load a sample document.
 
+## Deploy
+
+**Vercel** (recommended): import the repo at [vercel.com/new](https://vercel.com/new). Next.js is detected automatically, no settings needed.
+Set `NEXT_PUBLIC_SITE_URL` to your production URL so canonical/OG/sitemap URLs are right.
+
+**Static export:** `npm run build` writes a plain static site to `out/`. For a sub-path host such as GitHub Pages, build with `BASE_PATH=/markdown-to-google-docx`.
+
+Social previews need `public/og-image.png` (1200×630), which isn't in the repo yet.
+
 ## How it works
 
-`buildDocsHtml()` clones the preview DOM and rewrites it for Docs:
+`buildDocsHtml()` (in `lib/app.ts`) clones the preview DOM and rewrites it for Docs:
 
 - Tables get `border` attr + inline borders, header shading, zebra rows.
 - Code blocks are serialized (hljs colors inlined, spaces → `&nbsp;`,
