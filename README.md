@@ -1,5 +1,9 @@
 # Markdown → Google Docs
 
+[![CI](https://github.com/ajulm/markdown-to-google-docx/actions/workflows/ci.yml/badge.svg)](https://github.com/ajulm/markdown-to-google-docx/actions/workflows/ci.yml)
+
+**Live:** https://markdown-to-google-docx.vercel.app
+
 A Next.js web tool that turns Markdown into rich text you can paste
 straight into Google Docs — formatting intact.
 
@@ -29,13 +33,12 @@ preview and inlining every style, so the paste survives.
 
 ## Usage
 
-**Live:** https://ajulm.github.io/markdown-to-google-docx/
-
-Or run it locally:
+Run it locally:
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
+npm test         # conversion tests (Node 23+, jsdom)
 ```
 
 1. Type or paste Markdown in the left pane.
@@ -47,16 +50,13 @@ Click **Example** to load a sample document.
 
 ## Deploy
 
-**Vercel** (recommended): import the repo at [vercel.com/new](https://vercel.com/new). Next.js is detected automatically, no settings needed.
-Set `NEXT_PUBLIC_SITE_URL` to your production URL so canonical/OG/sitemap URLs are right.
+Hosted on **Vercel**: Next.js is detected automatically. Set `NEXT_PUBLIC_SITE_URL` to the production URL so canonical/OG/sitemap URLs are right.
 
-**Static export:** `npm run build` writes a plain static site to `out/`. For a sub-path host such as GitHub Pages, build with `BASE_PATH=/markdown-to-google-docx`.
-
-Social previews need `public/og-image.png` (1200×630), which isn't in the repo yet.
+`npm run build` also writes a plain static site to `out/` (social preview image included), so any static host works. For a sub-path host such as GitHub Pages, build with `BASE_PATH=/markdown-to-google-docx`.
 
 ## How it works
 
-`buildDocsHtml()` (in `lib/app.ts`) clones the preview DOM and rewrites it for Docs:
+`buildDocsHtml()` (in `lib/docs.ts`, tested in `lib/docs.test.ts`) clones the preview DOM and rewrites it for Docs:
 
 - Tables get `border` attr + inline borders, header shading, zebra rows.
 - Code blocks are serialized (hljs colors inlined, spaces → `&nbsp;`,
@@ -67,6 +67,14 @@ Social previews need `public/og-image.png` (1200×630), which isn't in the repo 
 
 The result is written to the clipboard as `text/html` via a `copy`-event
 handler, with an async Clipboard API fallback.
+
+## Design decisions
+
+- **Inline styles, not CSS.** Docs drops classes and `<style>` on paste, so every style is written onto the element.
+- **Table cells for full-width backgrounds.** Docs paints a paragraph background only behind the text, so a styled `<pre>` pastes as broken gray bands. A 1×1 table cell is the one construct Docs fills edge to edge; code blocks and blockquote bars use it.
+- **Explicit point sizes.** Docs guesses heading levels from font-size contrast, so headings get fixed sizes and body text is pinned to 11pt.
+- **Browser only.** No server, no upload: the Markdown never leaves the page.
+- **Tests check invariants, not exact HTML.** The preview isn't a faithful proxy for Docs, so any change to the output still gets a real paste test.
 
 ## License
 

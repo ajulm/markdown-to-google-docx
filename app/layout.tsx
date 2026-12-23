@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import 'highlight.js/styles/github.min.css'
 import './globals.css'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ajulm.github.io/markdown-to-google-docx'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://markdown-to-google-docx.vercel.app'
 const TITLE = 'Markdown to Google Docs Converter — Paste with Formatting Intact'
 
 export const metadata: Metadata = {
@@ -22,15 +22,12 @@ export const metadata: Metadata = {
     description:
       'Convert Markdown into rich text you can paste straight into Google Docs. Headings, tables, code blocks and links keep their formatting. Free, no sign-up, runs in your browser.',
     url: SITE_URL + '/',
-    // og-image.png is not in the repo yet; drop it in public/ to enable link previews
-    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description:
       'Convert Markdown into rich text you can paste straight into Google Docs. Free, no sign-up, runs in your browser.',
-    images: ['/og-image.png'],
   },
 }
 

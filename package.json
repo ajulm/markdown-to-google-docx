@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test lib/"
   },
   "dependencies": {
     "dompurify": "^3.0.11",
@@ -20,6 +21,7 @@
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
+    "jsdom": "^26.1.0",
     "typescript": "^5.9.3"
   }
 }

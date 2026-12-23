@@ -20,9 +20,9 @@ Google Docs paste importer:
 Any change to copy output must be tested by an actual paste into Google Docs;
 the preview pane is not a faithful proxy for what Docs renders.
 
-## Key functions (all in `lib/app.ts`, inside `initApp()`)
+## Key functions
 
-- `buildDocsHtml()` — clones the preview and inlines all Docs-safe styles.
+- `buildDocsHtml(preview)` (`lib/docs.ts`, tested by `npm test`) — clones the preview and inlines all Docs-safe styles.
 - `serializeCode()` — code subtree → Docs-safe HTML (inline hljs colors,
   spaces → nbsp, `\n` → `<br>`).
-- `copyAsRichText()` — writes `text/html` + `text/plain` to the clipboard.
+- `copyAsRichText()` (`lib/app.ts`, inside `initApp()`) — writes `text/html` + `text/plain` to the clipboard.
