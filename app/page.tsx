@@ -25,8 +25,17 @@ export default function Page() {
     <div className="app">
       <header>
         <div className="brand">
-          <h1>Markdown <em>→</em> Google Docs</h1>
-          <div className="tag">paste markdown · copy · paste into docs</div>
+          <h1>
+            Markdown{' '}
+            {/* SVG, not ⇄: Instrument Serif has no two-way arrow glyph */}
+            <em aria-label="to and from">
+              <svg className="arrows" viewBox="0 0 48 32" aria-hidden="true">
+                <path d="M4 10h38M32 2l10 8-10 8M44 22H6M16 14 6 22l10 8" />
+              </svg>
+            </em>{' '}
+            Google Docs
+          </h1>
+          <div className="tag">formatting that survives the paste, both ways</div>
         </div>
         <div className="toolbar">
           <button id="openBtn" title="Open a .md file (or drop one on the editor)">Open</button>
