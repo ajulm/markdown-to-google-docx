@@ -51,3 +51,20 @@ test('script is sanitized out', () => {
   assert.equal(out.querySelector('script'), null)
   assert.equal(out.querySelector('img')!.getAttribute('onerror'), null)
 })
+
+test('raw inline color in <pre> cannot break out of the style attribute', () => {
+  const out = convert(`<pre><span style='color: var(--x, "a\\" onmouseover=alert(1) b")'>x</span></pre>`)
+  assert.equal(out.querySelector('[onmouseover]'), null)
+})
+
+test('code cell keeps its small font (not overwritten by the 11pt body rule)', () => {
+  const td = convert('```\nx\n```').querySelector('table td') as HTMLElement
+  assert.equal(td.style.fontSize, '6pt')
+})
+
+test('task list checkboxes become glyphs', () => {
+  const out = convert('- [ ] todo\n- [x] done')
+  assert.equal(out.querySelector('input'), null)
+  const items = [...out.querySelectorAll('li')].map((li) => li.textContent!.trim())
+  assert.deepEqual(items, ['☐ todo', '☑ done'])
+})

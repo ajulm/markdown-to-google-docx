@@ -26,7 +26,8 @@ export function serializeCode(node) {
     if (ch.nodeType === 3) { // text
       out += escHtml(ch.nodeValue).replace(/ /g, ' ').replace(/\n/g, '<br>');
     } else if (ch.nodeType === 1) { // element (hljs span)
-      const color = ch.style.color;
+      // escape: a raw inline color (e.g. a var() with quotes in <pre> without <code>) must not break out of the attribute
+    const color = escHtml(ch.style.color).replace(/"/g, '&quot;');
       const inner = serializeCode(ch);
       out += color ? `<span style="color:${color}">${inner}</span>` : inner;
     }
@@ -43,6 +44,17 @@ export function buildDocsHtml(preview) {
   });
 
   const root = preview.cloneNode(true);
+
+  // Body text: pin to 11pt so Docs classifies it as Normal, not a heading.
+  // Runs BEFORE code blocks become table cells, so the 6pt code cell keeps its size.
+  root.querySelectorAll('p, li, td, th, blockquote').forEach(el => {
+    el.style.fontSize = '11pt';
+  });
+
+  // Task lists: Docs drops <input> on paste, so swap checkboxes for glyphs.
+  root.querySelectorAll('input[type="checkbox"]').forEach(i => {
+    i.replaceWith(doc.createTextNode(i.hasAttribute('checked') ? '☑' : '☐'));
+  });
 
   const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace";
   const BORDER = '1px solid #d0d7de';
@@ -184,11 +196,6 @@ export function buildDocsHtml(preview) {
     h.style.fontWeight = '600';
     h.style.color = '#1f2328';
     h.style.fontSize = H_SIZE[h.tagName] || '11pt';
-  });
-
-  // Body text: pin to 11pt so Docs classifies it as Normal, not a heading.
-  root.querySelectorAll('p, li, td, th, blockquote').forEach(el => {
-    el.style.fontSize = '11pt';
   });
 
   return root.innerHTML;

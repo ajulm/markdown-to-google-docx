@@ -27,6 +27,11 @@ preview and inlining every style, so the paste survives.
   only paste construct Docs fills edge-to-edge. No broken per-line gray bands.
 - **Real headings** — explicit point sizes give Docs' importer an unambiguous
   signal, so headings land in the outline and body text stays Normal.
+- **Task lists** — `- [ ]` / `- [x]` paste as ☐ / ☑ (Docs drops checkbox inputs).
+- **Docs → Markdown** — paste from a Google Doc into the left pane and it's converted
+  back to Markdown (headings, bold/italic, inline code, links, lists, tables), via
+  [turndown](https://github.com/mixmark-io/turndown). Undo restores what was there.
+- **Open or drop a `.md` file**, and your text is kept across reloads (localStorage).
 - **Sanitized** — output runs through [DOMPurify](https://github.com/cure53/DOMPurify).
 - **No server** — everything runs in the browser. Static export, so it hosts
   anywhere (Vercel, GitHub Pages, any static host).
@@ -67,6 +72,12 @@ Hosted on **Vercel**: Next.js is detected automatically. Set `NEXT_PUBLIC_SITE_U
 
 The result is written to the clipboard as `text/html` via a `copy`-event
 handler, with an async Clipboard API fallback.
+
+The reverse path, `docsToMarkdown()` (`lib/fromDocs.ts`), handles Docs' clipboard shape:
+it unwraps the `<b id="docs-internal-guid-…">` wrapper (otherwise everything turns bold),
+maps styled `<span>`s to `<strong>`/`<em>`/`<code>`, drops the `<p>` Docs puts in every list
+item and table cell, and treats a table's first row as the header. Parsing happens in an
+inert `DOMParser` document, so pasted HTML never runs or loads anything.
 
 ## Design decisions
 

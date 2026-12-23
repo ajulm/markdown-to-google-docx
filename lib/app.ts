@@ -6,6 +6,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/common' // same language set as the old CDN build
 import { buildDocsHtml } from './docs'
+import { docsToMarkdown, isDocsHtml } from './fromDocs'
 
 export function initApp() {
     // Configure marked: GFM, line breaks, no mangling
@@ -24,6 +25,9 @@ export function initApp() {
     const charCount = document.getElementById('charCount');
     const wordCount = document.getElementById('wordCount');
     const statusMsg = document.getElementById('statusMsg');
+    const openBtn  = document.getElementById('openBtn');
+    const fileInput = document.getElementById('fileInput');
+    const STORE_KEY = 'md2docs:input';
 
     const EXAMPLE = `# Quarterly Update
 
@@ -80,6 +84,7 @@ export function initApp() {
       charCount.textContent = md.length + ' chars';
       const words = md.trim() ? md.trim().split(/\s+/).length : 0;
       wordCount.textContent = words + ' words';
+      try { localStorage.setItem(STORE_KEY, md); } catch {} // private mode / quota: just don't persist
     }
 
     input.addEventListener('input', render);
@@ -95,6 +100,37 @@ export function initApp() {
       input.value = EXAMPLE;
       render();
       setStatus('Example loaded.');
+    });
+
+    // -- Open / drop a Markdown file ----
+    async function loadFile(file) {
+      if (!file) return;
+      input.value = await file.text();
+      render();
+      setStatus('Opened ' + file.name + '.');
+    }
+    openBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => { loadFile(fileInput.files[0]); fileInput.value = ''; });
+    input.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+    input.addEventListener('drop', (e) => {
+      if (!e.dataTransfer.files.length) return; // plain text drags keep the native behavior
+      e.preventDefault();
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    // -- Paste from Google Docs -> Markdown ----
+    // Only Docs clipboard HTML is converted; any other paste stays plain text.
+    // insertText keeps the paste on the textarea's undo stack, so Cmd/Ctrl+Z works.
+    input.addEventListener('paste', (e) => {
+      const html = e.clipboardData.getData('text/html');
+      if (!html || !isDocsHtml(html)) return;
+      e.preventDefault();
+      const md = docsToMarkdown(html, document);
+      if (!document.execCommand('insertText', false, md)) {
+        input.setRangeText(md, input.selectionStart, input.selectionEnd, 'end');
+      }
+      render();
+      setStatus('Converted from Google Docs to Markdown.');
     });
 
     function setStatus(msg) {
@@ -232,7 +268,9 @@ export function initApp() {
       });
     }
 
-    // Initial render with example so the app doesn't look empty
-    input.value = EXAMPLE;
+    // Initial render: last session's text, else the example so the app doesn't look empty
+    let saved = null;
+    try { saved = localStorage.getItem(STORE_KEY); } catch {}
+    input.value = saved ?? EXAMPLE;
     render();
 }

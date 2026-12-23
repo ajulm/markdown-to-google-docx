@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test lib/"
+    "test": "node --test 'lib/*.test.ts'"
   },
   "dependencies": {
     "dompurify": "^3.0.11",
@@ -15,12 +15,14 @@
     "marked": "^12.0.2",
     "next": "^14.2.35",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
+    "@types/turndown": "^5.0.6",
     "jsdom": "^26.1.0",
     "typescript": "^5.9.3"
   }
